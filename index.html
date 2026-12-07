@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>--Игра в города--</title>
+  </head>
+  <body>
+    <div class="app">
+      <h1>Игра в города</h1>
+
+      <!-- Счетчики (HUD) -->
+      <div class="hud">
+        <span>Буква: <b id="letter">А</b></span>
+        <span>Ошибки: <b id="mistakes">0/3</b></span>
+        <span>🔥 Огня: <b id="burns">2</b></span>
+        <span>Сыграно: <b id="score">0</b></span>
+      </div>
+
+      <!-- Лента истории городов (сюда добавляются и удаляются элементы) -->
+      <ul id="feed" class="feed"></ul>
+
+      <!-- Наше кастомное поле ввода (Custom Element) -->
+      <word-input id="input-ui"></word-input>
+
+      <!-- Кнопки управления -->
+      <div class="controls">
+        <button id="burn-btn">🔥 Сжечь ход</button>
+        <button id="give-up-btn">Сдаться</button>
+        <button id="new-game-btn">Новая игра</button>
+      </div>
+
+      <p id="status" class="status">Введите город на букву «А»</p>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

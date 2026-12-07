@@ -1,0 +1,24 @@
+{
+  "name": "cities-game",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "node --test",
+    "lint": "eslint .",
+    "format": "prettier --write ."
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.16.0",
+    "prettier": "^3.10.2",
+    "vite": "^8.4.0"
+  },
+  "dependencies": {
+    "howler": "^2.2.4",
+    "zod": "^4.6.7"
+  }
+}
