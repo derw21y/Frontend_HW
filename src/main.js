@@ -1,60 +1,125 @@
-import './style.css'
-import heroImg from './assets/hero.png'
-import javascriptLogo from './assets/javascript.svg'
-import viteLogo from './assets/vite.svg'
-import { setupCounter } from './counter.js'
+import './style.css';
+import './word-input.js'; 
+import { loadState, saveState } from './storage.js';
+import { 
+  createInitialState, validateCity, applyCity, 
+  registerMistake, findComputerCity, burnLast 
+} from './game.js';
 
-document.querySelector('#app').innerHTML = `
-<section id="center">
-  <div class="hero">
-    <img src="${heroImg}" class="base" width="170" height="179">
-    <img src="${javascriptLogo}" class="framework" alt="JavaScript logo"/>
-    <img src="${viteLogo}" class="vite" alt="Vite logo" />
-  </div>
-  <div>
-    <h1>Get started</h1>
-    <p>Edit <code>src/main.js</code> and save to test <code>HMR</code></p>
-  </div>
-  <button id="counter" type="button" class="counter"></button>
-</section>
+let state = loadState();
+let lastError = ''; 
 
-<div class="ticks"></div>
+const letterEl = document.getElementById('letter');
+const mistakesEl = document.getElementById('mistakes');
+const burnsEl = document.getElementById('burns');
+const scoreEl = document.getElementById('score');
+const feedEl = document.getElementById('feed');
+const statusEl = document.getElementById('status');
+const inputUi = document.getElementById('input-ui');
+const burnBtn = document.getElementById('burn-btn');
+const giveUpBtn = document.getElementById('give-up-btn');
+const newGameBtn = document.getElementById('new-game-btn');
 
-<section id="next-steps">
-  <div id="docs">
-    <svg class="icon" role="presentation" aria-hidden="true"><use href="/icons.svg#documentation-icon"></use></svg>
-    <h2>Documentation</h2>
-    <p>Your questions, answered</p>
-    <ul>
-      <li>
-        <a href="https://vite.dev/" target="_blank">
-          <img class="logo" src="${viteLogo}" alt="" />
-          Explore Vite
-        </a>
-      </li>
-      <li>
-        <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript" target="_blank">
-          <img class="button-icon" src="${javascriptLogo}" alt="">
-          Learn more
-        </a>
-      </li>
-    </ul>
-  </div>
-  <div id="social">
-    <svg class="icon" role="presentation" aria-hidden="true"><use href="/icons.svg#social-icon"></use></svg>
-    <h2>Connect with us</h2>
-    <p>Join the Vite community</p>
-    <ul>
-      <li><a href="https://github.com/vitejs/vite" target="_blank"><svg class="button-icon" role="presentation" aria-hidden="true"><use href="/icons.svg#github-icon"></use></svg>GitHub</a></li>
-      <li><a href="https://chat.vite.dev/" target="_blank"><svg class="button-icon" role="presentation" aria-hidden="true"><use href="/icons.svg#discord-icon"></use></svg>Discord</a></li>
-      <li><a href="https://x.com/vite_js" target="_blank"><svg class="button-icon" role="presentation" aria-hidden="true"><use href="/icons.svg#x-icon"></use></svg>X.com</a></li>
-      <li><a href="https://bsky.app/profile/vite.dev" target="_blank"><svg class="button-icon" role="presentation" aria-hidden="true"><use href="/icons.svg#bluesky-icon"></use></svg>Bluesky</a></li>
-    </ul>
-  </div>
-</section>
+function render() {
+  letterEl.textContent = state.currentLetter.toUpperCase();
+  mistakesEl.textContent = state.mistakes + '/' + state.maxMistakes;
+  burnsEl.textContent = state.burnsLeft;
+  scoreEl.textContent = state.history.length;
 
-<div class="ticks"></div>
-<section id="spacer"></section>
-`
+  feedEl.innerHTML = ''; 
 
-setupCounter(document.querySelector('#counter'))
+  for (let i = 0; i < state.history.length; i++) {
+    const li = document.createElement('li');
+    if (i % 2 === 0) {
+      li.className = 'player';
+      li.textContent = 'Вы: ' + state.history[i];
+    } else {
+      li.className = 'computer';
+      li.textContent = 'Компьютер: ' + state.history[i];
+    }
+    feedEl.appendChild(li); 
+  }
+
+  if (lastError !== '') {
+    const li = document.createElement('li');
+    li.className = 'error';
+    li.textContent = 'Ошибка: ' + lastError;
+    feedEl.appendChild(li);
+  }
+
+  feedEl.scrollTop = feedEl.scrollHeight;
+
+  if (state.status === 'playing') {
+    statusEl.textContent = 'Введите город на букву «' + state.currentLetter.toUpperCase() + '»';
+    statusEl.className = 'status';
+    inputUi.enable();
+    burnBtn.disabled = state.burnsLeft <= 0 || state.history.length === 0;
+    giveUpBtn.disabled = false;
+  } else if (state.status === 'win') {
+    statusEl.textContent = 'Вы победили! Компьютер сдался.';
+    statusEl.className = 'status win';
+    inputUi.disable();
+    burnBtn.disabled = true;
+    giveUpBtn.disabled = true;
+  } else if (state.status === 'lose') {
+    statusEl.textContent = 'Вы проиграли.';
+    statusEl.className = 'status lose';
+    inputUi.disable();
+    burnBtn.disabled = true;
+    giveUpBtn.disabled = true;
+  }
+}
+
+inputUi.addEventListener('citysubmit', (event) => {
+  if (state.status !== 'playing') return;
+  
+  const city = event.detail.city;
+  const check = validateCity(state, city);
+
+  if (check.ok === false) {
+    lastError = check.reason;
+    state = registerMistake(state);
+    saveState(state);
+    render();
+    return;
+  }
+
+  lastError = '';
+  state = applyCity(state, city);
+  
+  // Ход компьютера
+  if (state.status === 'playing') {
+    const compCity = findComputerCity(state);
+    if (compCity === null) {
+      state.status = 'win'; // Компьютер не нашел город
+    } else {
+      state = applyCity(state, compCity);
+    }
+  }
+
+  saveState(state);
+  render();
+});
+
+burnBtn.addEventListener('click', () => {
+  state = burnLast(state);
+  lastError = '';
+  saveState(state);
+  render();
+});
+
+giveUpBtn.addEventListener('click', () => {
+  state.status = 'lose';
+  saveState(state);
+  render();
+});
+
+newGameBtn.addEventListener('click', () => {
+  state = createInitialState();
+  lastError = '';
+  saveState(state);
+  render();
+});
+
+render();
+inputUi.focus();
