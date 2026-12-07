@@ -1,7 +1,7 @@
-import { z } from 'zod';
-import { createInitialState } from './game.js';
+import { z } from "zod";
+import { createInitialState } from "./game.js";
 
-const STORAGE_KEY = 'cities-game-save-v1';
+const STORAGE_KEY = "cities-game-save-v1";
 
 const StateSchema = z.object({
   history: z.array(z.string()),
@@ -10,7 +10,7 @@ const StateSchema = z.object({
   burnsLeft: z.number(),
   mistakes: z.number(),
   maxMistakes: z.number(),
-  status: z.enum(['playing', 'win', 'lose']),
+  status: z.enum(["playing", "win", "lose"]),
 });
 
 export function saveState(state) {
@@ -18,6 +18,7 @@ export function saveState(state) {
     const validData = StateSchema.parse(state);
     localStorage.setItem(STORAGE_KEY, JSON.stringify(validData));
   } catch {
+    return;
   }
 }
 

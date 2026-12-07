@@ -1,46 +1,47 @@
-import { CITIES } from './cities.js'; // Исправлен регистр CITIES
+import { CITIES } from "./cities.js"; // Исправлен регистр CITIES
 
 export function createInitialState() {
   return {
     history: [],
-    currentLetter: 'а',
-    initialLetter: 'а',
+    currentLetter: "а",
+    initialLetter: "а",
     burnsLeft: 2,
     mistakes: 0,
     maxMistakes: 3,
-    status: 'playing',
+    status: "playing",
   };
 }
 
 export function getLastLetter(city) {
   const last = city[city.length - 1].toLowerCase(); // Исправлено lenght -> length
-  if (last === 'ъ' || last === 'ь' || last === 'ы') {
+  if (last === "ъ" || last === "ь" || last === "ы") {
     return city[city.length - 2].toLowerCase();
   }
   return last;
 }
 
 export function validateCity(state, city) {
-  if (state.status !== 'playing') {
-    return { ok: false, reason: 'Игра окончена' };
+  if (state.status !== "playing") {
+    return { ok: false, reason: "Игра окончена" };
   }
 
   const cleanCity = city.trim();
-  if (cleanCity === '') {
-    return { ok: false, reason: 'Пустая строка' };
+  if (cleanCity === "") {
+    return { ok: false, reason: "Пустая строка" };
   }
 
   let exists = false;
-  for (let i = 0; i < CITIES.length; i++) { // Исправлено lenght
+  for (let i = 0; i < CITIES.length; i++) {
+    // Исправлено lenght
     if (CITIES[i].toLowerCase() === cleanCity.toLowerCase()) {
       exists = true;
       break;
     }
   }
-  
+
   // Проверка ВЫНЕСЕНА ИЗ ЦИКЛА!
   if (exists === false) {
-    return { ok: false, reason: 'Такого города нет в базе' };
+    return { ok: false, reason: "Такого города нет в базе" };
   }
 
   let used = false;
@@ -51,12 +52,16 @@ export function validateCity(state, city) {
     }
   }
   if (used === true) {
-    return { ok: false, reason: 'Этот город уже был' };
+    return { ok: false, reason: "Этот город уже был" };
   }
 
   const firstLetter = cleanCity[0].toLowerCase();
   if (firstLetter !== state.currentLetter) {
-    return { ok: false, reason: 'Нужен город на букву «' + state.currentLetter.toUpperCase() + '»' };
+    return {
+      ok: false,
+      reason:
+        "Нужен город на букву «" + state.currentLetter.toUpperCase() + "»",
+    };
   }
 
   return { ok: true };
@@ -78,16 +83,16 @@ export function applyCity(state, city) {
     burnsLeft: state.burnsLeft,
     mistakes: 0,
     maxMistakes: state.maxMistakes,
-    status: state.status
+    status: state.status,
   };
 }
 
 export function registerMistake(state) {
   const newMistakes = state.mistakes + 1;
-  let newStatus = 'playing';
+  let newStatus = "playing";
 
   if (newMistakes >= state.maxMistakes) {
-    newStatus = 'lose';
+    newStatus = "lose";
   }
 
   return {
@@ -97,16 +102,16 @@ export function registerMistake(state) {
     burnsLeft: state.burnsLeft,
     mistakes: newMistakes,
     maxMistakes: state.maxMistakes,
-    status: newStatus
+    status: newStatus,
   };
 }
 
 export function findComputerCity(state) {
   const available = [];
-  
+
   for (let i = 0; i < CITIES.length; i++) {
     const city = CITIES[i];
-    
+
     if (city[0].toLowerCase() !== state.currentLetter) {
       continue;
     }
@@ -133,7 +138,7 @@ export function findComputerCity(state) {
 }
 
 export function burnLast(state) {
-  if (state.status !== 'playing') return state;
+  if (state.status !== "playing") return state;
   if (state.burnsLeft <= 0) return state;
   if (state.history.length === 0) return state;
 
@@ -154,6 +159,6 @@ export function burnLast(state) {
     burnsLeft: state.burnsLeft - 1,
     mistakes: state.mistakes,
     maxMistakes: state.maxMistakes,
-    status: state.status
+    status: state.status,
   };
 }

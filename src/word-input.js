@@ -1,8 +1,8 @@
 class WordInput extends HTMLElement {
   constructor() {
     super();
-    this.attachShadow({ mode: 'open' });
-    
+    this.attachShadow({ mode: "open" });
+
     this.shadowRoot.innerHTML = `
       <style>
         form { display: flex; gap: 8px; }
@@ -35,23 +35,25 @@ class WordInput extends HTMLElement {
       </form>
     `;
 
-    this.form = this.shadowRoot.querySelector('form');
-    this.input = this.shadowRoot.querySelector('input');
+    this.form = this.shadowRoot.querySelector("form");
+    this.input = this.shadowRoot.querySelector("input");
   }
 
   connectedCallback() {
-    this.form.addEventListener('submit', (e) => {
-      e.preventDefault(); 
+    this.form.addEventListener("submit", (e) => {
+      e.preventDefault();
       const value = this.input.value.trim();
       if (!value) return;
 
-      this.dispatchEvent(new CustomEvent('citysubmit', {
-        detail: { city: value },
-        bubbles: true,
-        composed: true, 
-      }));
+      this.dispatchEvent(
+        new CustomEvent("citysubmit", {
+          detail: { city: value },
+          bubbles: true,
+          composed: true,
+        }),
+      );
 
-      this.input.value = '';
+      this.input.value = "";
     });
   }
 
@@ -61,13 +63,13 @@ class WordInput extends HTMLElement {
 
   disable() {
     this.input.disabled = true;
-    this.form.querySelector('button').disabled = true;
+    this.form.querySelector("button").disabled = true;
   }
 
   enable() {
     this.input.disabled = false;
-    this.form.querySelector('button').disabled = false;
+    this.form.querySelector("button").disabled = false;
   }
 }
 
-customElements.define('word-input', WordInput);
+customElements.define("word-input", WordInput);
